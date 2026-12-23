@@ -120,7 +120,7 @@ _t "bt -l"       bt -l
 _t "tre"         tre 1 "$T"
 _t "reload"      source "$HOME/.bashrc"
 case $BASHRC_PROFILE in
-    pi)      _t "pi: temp"   declare -F temp;  _t "pi: cloud" declare -F cloud ;;
+    pi)      _t "pi: temp"   declare -F temp ;;
     nas)     _t "nas: dsv"   declare -F dsv;   _t "nas: zh"   alias zh
              _t "nas: tmake -h" tmake -h
              # tmake on a private tmux server with a stand-in for claude: makes the missing

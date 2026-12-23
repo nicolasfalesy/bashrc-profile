@@ -494,8 +494,7 @@ install_dependencies() {
 
     # Things we do not install for you but the profile can use.
     case $PROFILE in
-        pi)  have docker      || warn "docker not found — install with: curl -fsSL https://get.docker.com | sh"
-             have cloudflared || warn "cloudflared not found — see https://pkg.cloudflare.com" ;;
+        pi)  have docker      || warn "docker not found — install with: curl -fsSL https://get.docker.com | sh" ;;
         nas) have nvim || have vim || warn "no vim/nvim on this NAS — EDITOR will fall back to nano" ;;
         uw)  have nvim || warn "no nvim on this server — unpack a release into ~/.local (EDITOR falls back to vim)"
              { { have clang || have gcc; } && have valgrind; } || warn "a C compiler or valgrind is missing — C/C++ builds (ru, run, rut) and rund need them" ;;

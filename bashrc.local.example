@@ -21,10 +21,6 @@ export RCON_PORT=25575
 # No `export`: an exported password is inherited by every program the shell starts (see rcon in lib/system.sh).
 RCON_PASS='change-me'
 
-# ── Cloudflare tunnel (cloud, Pi profile) ────────────────────────────────────
-export CF_TUNNEL=my-tunnel
-export CF_DOMAIN=example.com
-
 # ── NAS (nas profile) ────────────────────────────────────────────────────────
 export ZPOOL=tank
 

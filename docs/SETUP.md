@@ -38,17 +38,13 @@ bash install.sh --profile pi          # or let it autodetect
 
 What is installed: the core list (starship, fzf, ripgrep, neovim, trash-cli,
 tmux, htop, tree, archive tools) via **nala** when it is there, else plain apt (which also
-installs nala, for next time), plus `raspi-utils` for `vcgencmd` and `wireguard-tools`. Docker and cloudflared are *not*
-installed for you — the installer only warns if they are missing.
+installs nala, for next time), plus `raspi-utils` for `vcgencmd` and `wireguard-tools`. Docker is *not*
+installed for you — the installer only warns if it is missing.
 
 Defaults: ble.sh on (highlighting, autosuggestions, menu completion; about 0.9 s at
 start on the Pi 4, measured 2026-12-23), fastfetch off. Flip either in `bt config`. `blerc` shows a
 suggestion 100 ms after a keystroke (300 ms until 2026-09-26); lower `complete_auto_delay`
 there if you want them sooner.
-
-`cloud <sub>` needs `CF_TUNNEL` and `CF_DOMAIN` in `~/.bashrc.local`, the `cert.pem` that
-`cloudflared tunnel login` writes, and a locally managed tunnel: for a remotely managed one,
-cloudflared ignores the ingress rules in `config.yml`.
 
 Ssh logins are *login shells*: `/etc/profile` already loads bash-completion, and the
 profile notices and skips it. Your terminal on the client side needs a Nerd Font for
@@ -173,7 +169,7 @@ user-local fallbacks otherwise. `profiles/server.sh` is empty — add what you n
 ## Secrets and hosts: `~/.bashrc.local`
 
 Seeded from `bashrc.local.example` on first install, mode 600, ignored by git. Holds:
-ssh aliases (`uw`, `nas`, `pi`), `RCON_*`, `CF_TUNNEL`/`CF_DOMAIN`, `ZPOOL`,
+ssh aliases (`uw`, `nas`, `pi`), `RCON_*`, `ZPOOL`,
 `WEATHER_LOCATION`, `NOTES_FILE`. Edit with `bt local`.
 
 Consider moving the ssh aliases to `~/.ssh/config`:

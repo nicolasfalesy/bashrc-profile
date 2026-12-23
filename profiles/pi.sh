@@ -35,29 +35,3 @@ _sys_extra() {
     if [[ $raw == 0x0 ]]; then printf '\033[0;32mThrottle:\033[0m none\n'
     else printf '\033[0;32mThrottle:\033[0m \033[1;33m%s\033[0m (run temp to decode)\n' "$raw"; fi
 }
-
-# cloud <subdomain> — add a Cloudflare tunnel DNS route and restart cloudflared.
-# CF_TUNNEL and CF_DOMAIN come from ~/.bashrc.local. For a locally managed tunnel only: a remotely managed
-# one ignores config.yml's ingress rules. The DNS route also needs the cert.pem from `cloudflared tunnel login`.
-cloud() {
-    case ${1-} in
-        -h|--help|'')
-            cat <<'HELP'
-Publish a new subdomain through the Cloudflare tunnel on this Pi.
-
-Usage: cloud <subdomain>          e.g. cloud grafana → grafana.$CF_DOMAIN
-
-Steps: opens /etc/cloudflared/config.yml for you to add the ingress rule,
-adds the DNS route (cloudflared tunnel route dns $CF_TUNNEL <host>),
-then restarts the cloudflared service.
-Needs CF_TUNNEL and CF_DOMAIN in ~/.bashrc.local (bt local).
-HELP
-            return 0 ;;
-    esac
-    command -v cloudflared >/dev/null 2>&1 || { echo "cloud: cloudflared not installed" >&2; return 1; }
-    [[ -n ${CF_TUNNEL-} && -n ${CF_DOMAIN-} ]] || { echo "cloud: set CF_TUNNEL and CF_DOMAIN in ~/.bashrc.local" >&2; return 1; }
-    local host="$1.$CF_DOMAIN"
-    sudo "$EDITOR" /etc/cloudflared/config.yml
-    cloudflared tunnel route dns "$CF_TUNNEL" "$host" || return
-    sudo systemctl restart cloudflared && echo "🚀 $host routed through tunnel '$CF_TUNNEL'; cloudflared restarted"
-}

@@ -275,7 +275,6 @@ and make's output go to stderr, so `run > out.txt` holds only the program's outp
 |---------|------|
 | `temp` | CPU temperature + decoded `vcgencmd get_throttled` bits (under-voltage, capped, throttled — now and since boot) *(raspi-utils)* |
 | `wt` | `watch` temperature + throttle flags every second |
-| `cloud <sub>` | edit `/etc/cloudflared/config.yml`, add DNS route `sub.$CF_DOMAIN` to tunnel `$CF_TUNNEL`, restart cloudflared. Only for a tunnel whose rules live in that file, not one managed from the Cloudflare dashboard |
 | `sys` extra | throttle status line |
 
 ## Profile: nas (profiles/nas.sh — TrueNAS SCALE)
@@ -390,7 +389,6 @@ without touching the config file.
 | `BASHRC_CLIP_PASTE_FRESH` | 600 | seconds a `cpy -p` capture beats the terminal's clipboard in `pst`; then it is shredded |
 | `RCON_CONTAINER` | – | Minecraft RCON, server in Docker on this machine |
 | `RCON_IP`, `RCON_PORT`, `RCON_PASS` | – | Minecraft RCON, remote server |
-| `CF_TUNNEL`, `CF_DOMAIN` | – | Cloudflare tunnel name and zone (`cloud`) |
 | `ZPOOL` | tank | pool for the nas profile |
 | `WEATHER_LOCATION` | – | default for `weather` |
 | `NOTES_FILE` | ~/Nextcloud/quick-notes.txt (omarchy: ~/Documents/quick-notes.txt) | `note` storage |

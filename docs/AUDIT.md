@@ -208,3 +208,9 @@ above is ble.sh refusing to load in `bash -c`. In an interactive shell, sourcing
 - `CLAUDE.md` is gitignored; the quirks now live in tracked comments and docs instead.
 - ~~No CI~~ — `.github/workflows/smoke.yml` runs `tests/smoke.sh` and an installer dry
   run on every push and pull request to `main` (added the same day).
+
+### Later removals
+
+- 2026-12-23: the Pi's `cloud` command, its `CF_TUNNEL`/`CF_DOMAIN` settings and the installer's cloudflared
+  warning are gone. It edited a locally managed tunnel's config file, but the tunnel is managed from the
+  Cloudflare dashboard now and ignores that file. `legacy/zshrc` keeps the old version for reference.
