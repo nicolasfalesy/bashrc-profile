@@ -37,7 +37,8 @@ _sys_extra() {
 }
 
 # cloud <subdomain> — add a Cloudflare tunnel DNS route and restart cloudflared.
-# CF_TUNNEL and CF_DOMAIN come from ~/.bashrc.local.
+# CF_TUNNEL and CF_DOMAIN come from ~/.bashrc.local. For a locally managed tunnel only: a remotely managed
+# one ignores config.yml's ingress rules. The DNS route also needs the cert.pem from `cloudflared tunnel login`.
 cloud() {
     case ${1-} in
         -h|--help|'')

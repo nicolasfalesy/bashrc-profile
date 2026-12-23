@@ -112,7 +112,7 @@ The rewrite was done on a clone that turned out to be ~60 commits behind
 
 | Upstream work | Where it went |
 |---------------|---------------|
-| `uw_bashrc` + `starship_uw.toml` ("Waterloo Gold"), `install.sh --uw` | `profiles/uw.sh`, `starship_uw.toml`, `install.sh --profile uw` (auto-detected from a `uwaterloo.ca` hostname/search domain) |
+| `uw_bashrc` + `starship_uw.toml` ("Waterloo Gold"), `install.sh --uw` | `profiles/uw.sh`, `starship_uw.toml` (now `themes/waterloo-gold.toml`), `install.sh --profile uw` (auto-detected from a `uwaterloo.ca` hostname/search domain) |
 | `zshrc` for TrueNAS + zsh plugin installer | superseded — the NAS runs bash now; file kept as `legacy/zshrc` |
 | `shell_functions` (C toolchain with multi-file `-f`, `.o` support, `rut -d`) | already identical to the Pi copy that `lib/dev.sh` was taken from; only the `dsv` change below was newer |
 | `dsv`: delete with `sudo rm` | `profiles/nas.sh` |
@@ -201,7 +201,7 @@ above is ble.sh refusing to load in `bash -c`. In an interactive shell, sourcing
 - `install.sh --upgrade` / `prereqs --upgrade` refreshes ble.sh, starship, fzf, zoxide.
 - Themes moved to `themes/aurora.toml` and `themes/waterloo-gold.toml`; `bt theme`.
 
-### Still open
+### Open at the end of the audit (all settled since)
 
 - ~~The GitHub repo description is still "BASHRC PROFILE!!" with no topics~~ — done: the repo has a real
   description and topics now (`gh` is logged in on the NAS).

@@ -26,7 +26,8 @@
 #    a file when it starts, so switching = rewriting those files; nothing restarts. jobs.conf names them, so no
 #    machine's paths sit in this public repo. One entry per line, paths without spaces, # starts a comment:
 #      token <path> [owner]   a file that holds the token. With an owner it is written through `sudo -n`, as
-#                             that user's file (the NAS's fact agent cannot read the main user's home).
+#                             that user's file (the NAS's fact agent, removed 2026-11-21, could not read
+#                             the main user's home).
 #      prom <path>            a node-exporter textfile for the claude_account_* metrics
 #    The first token line is the main one: it decides which account "the jobs use".
 #

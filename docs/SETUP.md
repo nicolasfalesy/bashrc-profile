@@ -46,7 +46,9 @@ start on the Pi 4, measured 2026-12-23), fastfetch off. Flip either in `bt confi
 suggestion 100 ms after a keystroke (300 ms until 2026-09-26); lower `complete_auto_delay`
 there if you want them sooner.
 
-`cloud <sub>` needs `CF_TUNNEL` and `CF_DOMAIN` in `~/.bashrc.local`.
+`cloud <sub>` needs `CF_TUNNEL` and `CF_DOMAIN` in `~/.bashrc.local`, the `cert.pem` that
+`cloudflared tunnel login` writes, and a locally managed tunnel: for a remotely managed one,
+cloudflared ignores the ingress rules in `config.yml`.
 
 Ssh logins are *login shells*: `/etc/profile` already loads bash-completion, and the
 profile notices and skips it. Your terminal on the client side needs a Nerd Font for

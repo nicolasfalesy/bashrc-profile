@@ -275,7 +275,7 @@ and make's output go to stderr, so `run > out.txt` holds only the program's outp
 |---------|------|
 | `temp` | CPU temperature + decoded `vcgencmd get_throttled` bits (under-voltage, capped, throttled — now and since boot) *(raspi-utils)* |
 | `wt` | `watch` temperature + throttle flags every second |
-| `cloud <sub>` | edit `/etc/cloudflared/config.yml`, add DNS route `sub.$CF_DOMAIN` to tunnel `$CF_TUNNEL`, restart cloudflared |
+| `cloud <sub>` | edit `/etc/cloudflared/config.yml`, add DNS route `sub.$CF_DOMAIN` to tunnel `$CF_TUNNEL`, restart cloudflared. Only for a tunnel whose rules live in that file, not one managed from the Cloudflare dashboard |
 | `sys` extra | throttle status line |
 
 ## Profile: nas (profiles/nas.sh — TrueNAS SCALE)
