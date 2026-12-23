@@ -161,7 +161,7 @@ bash ~/bashrc-profile/install.sh --profile uw
 
 What is different: the **Waterloo Gold** starship theme (`themes/waterloo-gold.toml`) is linked
 instead of Aurora, `~/bin` is on `PATH`, `rm` is `rm -iv` (no trash-cli), the package
-and `sudo` aliases are removed. The dev commands (`ru`, `run`, `rut`, `mkt`…) work as
+aliases and `svim` (edit as root) are removed. The dev commands (`ru`, `run`, `rut`, `mkt`…) work as
 everywhere else; `gcc`/`valgrind` are already on the school machines. Put the
 `home-pc` ssh alias in `~/.bashrc.local` (it is in the template).
 
