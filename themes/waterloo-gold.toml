@@ -1,6 +1,6 @@
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║  Starship Prompt — "Waterloo Gold" theme                            ║
-# ║  Two-line powerline with right-aligned info bar                     ║
+# ║  Two-line powerline; only the RAM warning sits at the right edge    ║
 # ║  Rounded pill-shaped outer caps (U+E0B6 left, U+E0B4 right)        ║
 # ║  Palette: warm blacks, UW gold tones, amber                         ║
 # ╚══════════════════════════════════════════════════════════════════════╝
@@ -15,7 +15,7 @@
 #   #F5ECC8  fg_warm    — warm white text on dark bg
 #   #FFE566  fg_bright  — light yellow accent
 #   #f7768e  red        — errors / deletions
-#   #9ece6a  green_ok   — success / additions
+#   #9ece6a  green_ok   — staged files / clean repo
 
 format = """
 [](fg:#1a1400)\
@@ -196,7 +196,7 @@ symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$context ]($style)"
 
-# ── Info segments (right side of line 1) ─────────────────────────────
+# ── Info segments (end of the left block; RAM at the right edge) ─────
 
 [cmd_duration]
 min_time = 1000

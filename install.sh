@@ -22,8 +22,9 @@
 #      ${var-}. There is no `set -e` on purpose — a failed optional install must
 #      not abort the run; failures are collected in FAILED and shown at the end.
 #    • `run` here is the dry-run wrapper, unrelated to lib/dev.sh's `run`.
-#    • --update never rewrites an existing config: it only appends toggles that
-#      did not exist when the file was written (refresh_config).
+#    • --update and a re-install keep an existing config's values: they only append
+#      toggles that did not exist when the file was written, and point
+#      BASHRC_PROFILE_DIR at the repo they run from (refresh_config).
 # =============================================================================
 set -uo pipefail
 
@@ -36,7 +37,7 @@ TS=$(date +%Y%m%d-%H%M%S)
 PATH="$HOME/.local/bin:$HOME/.fzf/bin:$PATH"   # see tools installed for this user only
 
 # ── Options ──────────────────────────────────────────────────────────────────
-PROFILE=auto        # pi | nas | desktop | uw | server | auto
+PROFILE=auto        # pi | nas | desktop | omarchy | uw | server | auto
 MODE=install        # install | deps | update | uninstall
 DEPS=1              # install dependencies during install
 DRY=0
@@ -100,9 +101,10 @@ Options
   --with-dev           dev toolchain for ru/run/rut: gcc make gdb valgrind clang
   --with-blesh         install ble.sh and enable it (default)
   --no-blesh           skip ble.sh. Worth measuring rather than assuming: on the
-                       Omarchy laptop ble.sh costs ~205 ms of the ~215 ms startup
+                       Omarchy laptop ble.sh cost ~205 ms of the ~215 ms startup
                        (~95 ms to source, ~110 ms to attach), independent of what
-                       blerc sets. BASHRC_TIMING=1 reports it.
+                       blerc sets; it is off there since 2026-10-27.
+                       BASHRC_TIMING=1 reports it.
   --with-mcrcon        build mcrcon (Minecraft RCON client)
   --with-zoxide        install zoxide and enable z / zi (off by default)
   --upgrade            refresh the user-local tools to their latest: ble.sh nightly, starship,

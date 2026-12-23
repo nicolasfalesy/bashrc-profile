@@ -22,7 +22,7 @@ How the profile is put together, in the order things happen when a shell starts.
      ├── lib/system.sh        sys · psg · port · killport · topp · myip · weather · t · tkill · rcon
      ├── (lib/dev.sh)         ru run rud rund rut mkt mkmake ← stubs only; loaded on first use
      │
-     ├── profiles/pi.sh | nas.sh | desktop.sh | uw.sh | server.sh
+     ├── profiles/pi.sh | nas.sh | desktop.sh | omarchy.sh | uw.sh | server.sh
      ├── ~/.bashrc.local      secrets, ssh hosts, per-machine overrides (never committed)
      │
      └── lib/prompt.sh        fastfetch · fzf · starship · (zoxide) · ble-attach   (always last)
@@ -76,9 +76,10 @@ strips the filename — a bash parameter expansion instead of a `dirname` fork.
 
 **Profile autodetection** (only when the config did not set one):
 `/proc/device-tree/model` contains "Raspberry Pi" → `pi`; `/usr/share/truenas` or
-`/usr/bin/midclt` (TrueNAS middleware client) → `nas`; `$DISPLAY`/`$WAYLAND_DISPLAY`
-set → `desktop`; `$HOSTNAME` or a `search`/`domain` line in `/etc/resolv.conf` under
-`uwaterloo.ca` → `uw` (read with a `while read` loop — no fork); else `server`.
+`/usr/bin/midclt` (TrueNAS middleware client) → `nas`; `/usr/share/omarchy` →
+`omarchy`; `$DISPLAY`/`$WAYLAND_DISPLAY` set → `desktop`; `$HOSTNAME` or a
+`search`/`domain` line in `/etc/resolv.conf` under `uwaterloo.ca` → `uw` (read with a
+`while read` loop — no fork); else `server`.
 
 **ble.sh** has to be sourced with `--noattach` *before* anything calls `bind`, and
 `ble-attach`ed at the very end — that is why it appears in both `bashrc` and
@@ -140,8 +141,8 @@ last. (The old profile had `/.local/share/flatpak/…` — a typo for `$HOME/…
 
 **EDITOR/VISUAL** — first available of `nvim`, `vim`, `nano`, but only when the
 environment did not already provide one (`EDITOR=nano bt local` works; a permanent
-choice goes in `~/.bashrc.local`, which is sourced later). Checked with `hash`, a
-builtin that also caches the lookup; no subprocess.
+choice goes in `~/.bashrc.local`, which is sourced later). Checked with
+`command -v`, a builtin; no subprocess.
 
 **LESS** — `-R` lets ANSI colour through (git, `diff2`, `ftext`). The `LESS_TERMCAP_*`
 variables recolour `man` pages: headings red, options green, search hits yellow-on-blue.
@@ -160,8 +161,8 @@ variables recolour `man` pages: headings red, options green, search hits yellow-
 **Lazy module loader** — `_bashrc_lazy <module> <fn>…` writes, for each name, a stub
 function *and* a stub completion function. Calling the stub (or pressing Tab on it)
 unsets all stubs, sources `lib/<module>.sh`, then re-invokes the real function or the
-completer that the module registered. `lib/dev.sh` (800 lines, ~6 ms to parse) is only
-ever loaded when you actually compile something.
+completer that the module registered. `lib/dev.sh` (1,600 lines, ~11 ms to parse on the
+Pi 4, ~3 ms on the NAS) is only ever loaded when you actually build or run something.
 
 **`command_not_found_handle`** — prints a red one-liner. Only defined when Debian's
 `command-not-found` package has not already defined one in `/etc/bash.bashrc`.
@@ -169,8 +170,8 @@ ever loaded when you actually compile something.
 ## 4. The function modules
 
 Shared conventions:
-- Every function answers `-h`/`--help`; most have a `_name_completions` function and
-  a `complete -F` line right below.
+- Most functions answer `-h`/`--help`, and those with options worth completing have a
+  `_name_completions` function and a `complete -F` line right below.
 - External commands that an alias might shadow are called as `command ls`,
   `command grep`, `command du`, `command rm` — alias expansion happens when a function
   is *parsed*, so a function defined after `alias grep=rg` would silently contain
@@ -194,8 +195,8 @@ byte→unit formatting is one helper (`_size_fmt`) instead of two copies of the 
 `lib/clipboard.sh` — `cpy`/`pst` used to live in `profiles/desktop.sh`, where they were
 useless: the machines actually typed into are headless and reached over SSH. The backend
 is resolved *per call* rather than at startup, because one shell can be local now and
-inside tmux over SSH a minute later — and because a `hash` lookup per call costs nothing
-while a startup probe would show up in the 6–8 ms budget. Everything is staged through
+inside tmux over SSH a minute later — and because a `command -v` lookup per call costs nothing
+while a startup probe would show up in a start-up of about 10 ms. Everything is staged through
 the spool file instead of a shell variable: command substitution eats trailing newlines,
 so `cat f | cpy; pst > f2` would not have been byte-exact. `_clip_osc52_read` runs in a
 subshell with an `EXIT` trap that drains the terminal and restores `stty` — raw mode left
@@ -224,7 +225,7 @@ off by default) are Rust binaries that print a shell script. Spawning them cost
 ~20 ms + ~35 ms on the Pi *every shell start*.
 `_bashrc_cached_init` runs each once, saves the script to
 `~/.cache/bashrc-profile/<name>.bash`, and afterwards just sources the file. The
-binary's path comes from `${BASH_CMDS[name]}` (bash's own hash table — no fork) and
+binary's path comes from `_bashrc_typep` (`type -P`, without a fork on bash ≥ 5.3) and
 `[[ $binary -nt $cache ]]` triggers a rebuild after an upgrade. `bup` and `prereqs`
 clear the cache too.
 
@@ -271,7 +272,8 @@ the counts and switch themselves off once upstream changes the code. Test histor
 a throwaway detached tmux session with its own `HISTFILE`, never against `~/.bash_history`.
 
 Measured on the Pi 4 (`BASHRC_TIMING=1`, warm cache): **~22 ms inside `bashrc`, ~30 ms
-wall for `bash -ic exit`**, down from ~80 ms.
+wall for `bash -ic exit`**, down from ~80 ms. That was in September 2026; on 2026-12-23 it
+was ~31 ms inside `bashrc` and ~37 ms wall, with ble.sh off.
 
 ## 6. `install.sh`
 
@@ -287,6 +289,7 @@ Dependencies are declared as arrays of `package[:command]`:
 | `CORE_PKGS` | bash-completion curl git wget tree ripgrep neovim trash-cli tmux htop unzip p7zip-full xz-utils zstd gawk iproute2 fzf starship (zoxide only with `--with-zoxide`) |
 | `PI_PKGS` | nala raspi-utils (vcgencmd) wireguard-tools |
 | `DESKTOP_PKGS` | alacritty xclip wl-clipboard wireguard-tools fonts-noto-color-emoji desktop-file-utils |
+| `OMARCHY_PKGS` | tree trash-cli 7zip unrar wireguard-tools desktop-file-utils (only what Omarchy does not ship) |
 | `DEV_PKGS` (`--with-dev`) | gcc make gdb valgrind clang |
 
 `install_pkgs` skips anything whose command or package is present, checks the repo
@@ -303,7 +306,9 @@ and disables apt, so only the user-local path runs.
 (following a symlink and copying its content) to `*.bak.<timestamp>` and symlinks the
 repo files. The starship link points at `themes/aurora.toml` (`themes/waterloo-gold.toml`
 on **uw**); a link that already points at some file in `themes/` is kept, so a theme
-chosen by hand survives `bup`.
+chosen by hand survives `bup`. On **omarchy** `~/.bashrc` and `starship.toml` are not replaced:
+`link_layered` appends a marked block to `~/.bashrc` that sources the repo, links only `~/.blerc`,
+and installs the theme-set hook.
 
 `--upgrade` (`prereqs --upgrade`) re-runs the user-local installers in refresh mode:
 ble.sh re-downloads the nightly tarball, starship and zoxide re-run their upstream
@@ -314,10 +319,10 @@ listed in the summary. `write_config` records profile, repo dir and toggles, and
 with `bash -n`, then starts a real `bash --rcfile … -i` and checks the core functions
 exist.
 
-`--update` (what `bup` runs) = `git pull --ff-only` in the checkout (`update_repo`),
-relink, `refresh_config` (append any toggle from `config_lines` that the existing
-config lacks, and re-point `BASHRC_PROFILE_DIR` if the repo moved — nothing else
-in the file is touched), clear caches, verify. `--deps-only` is what `prereqs` calls;
+`--update` (what `bup` runs) = list the incoming commits, ask, then `git pull --ff-only`
+in the checkout (`update_repo`), relink, `refresh_config` (append any toggle from
+`config_lines` that the existing config lacks, and re-point `BASHRC_PROFILE_DIR` if the
+repo moved — nothing else in the file is touched), clear caches, verify. `--deps-only` is what `prereqs` calls;
 `--uninstall` removes the links and restores the newest backups.
 
 ## 7. Editing safely
@@ -328,9 +333,12 @@ in the file is touched), clear caches, verify. `--deps-only` is what `prereqs` c
 - `bash tests/smoke.sh` parses every file, runs shellcheck if present, checks that
   sourcing `bashrc` from a non-interactive shell prints nothing, then starts a real
   interactive shell per profile inside a throw-away `HOME` (own `HISTFILE`, no config,
-  no `~/.bashrc.local`, ble.sh off) and calls the functions. Run it before `bgit push`;
-  GitHub Actions (`.github/workflows/smoke.yml`) runs the same script plus an
-  installer dry run on every push, so a red badge on the README means a broken push.
+  no `~/.bashrc.local`, ble.sh off) and calls the functions. It ends with the
+  `claude-account` tests, the dev command tests, and checks of `bup` and the installer.
+  Run it before `bgit push`, or let `.githooks/pre-push` do it (`git config core.hooksPath
+  .githooks`, once per clone). GitHub Actions (`.github/workflows/smoke.yml`) runs the same
+  script plus an installer dry run on every push and pull request to `main`, so a red
+  badge on the README means a broken push.
 - The code is shellcheck-clean with the repo's `.shellcheckrc`; the few deliberate
   exceptions carry an inline `# shellcheck disable=…` with the reason.
 - Things that bite:

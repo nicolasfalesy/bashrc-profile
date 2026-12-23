@@ -1,6 +1,6 @@
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║  Starship Prompt — "Aurora" theme                                   ║
-# ║  Two-line powerline with right-aligned info bar                     ║
+# ║  Two-line powerline; only RAM and battery sit at the right edge     ║
 # ║  Palette: deep space blacks, aurora greens/purples, warm ambers     ║
 # ║  Rounded pill-shaped outer caps (U+E0B6 left, U+E0B4 right)        ║
 # ╚══════════════════════════════════════════════════════════════════════╝
@@ -16,7 +16,7 @@
 #   #7aa2f7  blue       — royal blue (directory)
 #   #c0caf5  fg_bright  — moonlight text
 #   #f7768e  red        — errors / deletions
-#   #9ece6a  green_ok   — success / additions
+#   #9ece6a  green_ok   — healthy battery
 
 scan_timeout = 100
 
@@ -194,7 +194,7 @@ symbol = " "
 style = "bg:#73daca fg:#1a1b26"
 format = "[ $symbol$context ]($style)"
 
-# ── Info segments (right side of line 1) ─────────────────────────────
+# ── Info segments (left block; RAM and battery at the right edge) ────
 
 [cmd_duration]
 min_time = 1000

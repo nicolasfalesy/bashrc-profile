@@ -11,10 +11,11 @@
 #   starship-omarchy-palette <slug>       ignored — the hook passes the new theme
 #                                         name, but current/theme has already moved
 #
-# Wired up in two places:
+# Wired up in three places:
 #   • ~/.config/omarchy/hooks/theme-set.d/50-starship-palette  — every theme switch
 #   • profiles/omarchy.sh — cold start, when the cache was cleared or the template
 #     was edited more recently than the generated file
+#   • `bt theme` (lib/aliases.sh) — after an edit of the template is saved
 #
 # Themes that omit a colour fall back to the terminal's own ANSI name (see
 # `want` below), so this works against every theme, stock or custom.

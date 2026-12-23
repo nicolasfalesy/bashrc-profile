@@ -17,7 +17,7 @@ Or from a clone: `bash install.sh` (add `--dry-run` to preview, `--help` for opt
 | Area | Highlights |
 |------|-----------|
 | Prompt | [starship](https://starship.rs) "Aurora" theme ("Waterloo Gold" on the UW servers, "Omarchy Auto" — which retints itself to match the desktop theme — on the laptop), [fzf](https://github.com/junegunn/fzf) Ctrl-R / Ctrl-T / Alt-C, [ble.sh](https://github.com/akinomyoga/ble.sh) highlighting + autosuggestions, optional [zoxide](https://github.com/ajeetdsouza/zoxide) `z`/`zi` (`--with-zoxide`) |
-| Speed | 6–8 ms inside `bashrc` on the NAS, ~22 ms on a Pi 4, 7 ms on the Omarchy laptop: cached `starship`/`zoxide` init, bash-completion loaded on first Tab, big modules lazy-loaded. ble.sh, when enabled, adds ~205 ms on top of that — measure with `BASHRC_TIMING=1` before assuming it is cheap |
+| Speed | ~10 ms inside `bashrc` on the NAS, ~31 ms on a Pi 4, 7 ms on the Omarchy laptop: cached `starship`/`zoxide` init, bash-completion loaded on first Tab, big modules lazy-loaded. ble.sh, when enabled, adds a lot more on top of that (about 0.2 s on the NAS and 0.9 s on the Pi 4, 2026-12-23) — measure with `BASHRC_TIMING=1` before assuming it is cheap |
 | Navigation | `cd` auto-lists, `ll`, `up 3`, `mkcd`, `take <url>`, `tre` |
 | Files | `extract`, `ftext`, `size`, `bak`/`bak -r`, `diff2`, `path` |
 | Clipboard | `cpy` / `pst` on every machine — `cat notes.txt \| cpy` puts it on your laptop's clipboard straight out of an SSH session (OSC 52), and `cpy -p` catches a paste coming the other way |
@@ -49,11 +49,15 @@ themes/omarchy-auto.toml    starship theme for the omarchy profile — colours b
                        rendered against the desktop theme (bt theme edits this one)
 bin/starship-omarchy-palette   renders it from the current Omarchy theme's colors.toml
 hooks/50-starship-palette      theme-set hook that re-runs the renderer
+bin/claude-account     switch between saved Claude logins (laptop only since 2026-11-21)
+bin/open-on-laptop     open a link from an SSH session in the laptop's browser
 blerc                  ble.sh settings, linked as ~/.blerc
 legacy/                the old single-file uw_bashrc and TrueNAS zshrc (reference only)
 bashrc.local.example   template for ~/.bashrc.local (secrets, ssh hosts — never committed)
 install.sh             install / --update / --deps-only / --uninstall
-tests/smoke.sh         parse + shellcheck + start every profile in a sandbox and call the functions
+tests/smoke.sh         parse + shellcheck + start every profile in a sandbox and call the functions;
+                       also runs tests/claude-account.sh and tests/dev.sh
+.githooks/pre-push     the same checks as CI before every push (git config core.hooksPath .githooks)
 .github/workflows/     CI: runs tests/smoke.sh and an installer dry run on every push and PR to main
 .shellcheckrc          repo-wide shellcheck settings (the code is shellcheck-clean)
 docs/                  ARCHITECTURE, FEATURES, SETUP, AUDIT
@@ -74,7 +78,7 @@ edit later with `bt config`.
 |---|---|---|---|---|---|---|
 | System packages | apt/nala | ✗ (read-only root) | apt/nala | pacman (only what Omarchy lacks) | ✗ (no root) | apt/nala |
 | starship / fzf | apt, fallback `~/.local/bin` (fzf: `~/.fzf`) | `~/.local/bin` only (fzf: `~/.fzf`) | apt, fallback `~/.local/bin` (fzf: `~/.fzf`) | Omarchy's own | `~/.local/bin` only (fzf: `~/.fzf`) | apt, fallback (fzf: `~/.fzf`) |
-| ble.sh (syntax highlighting) | on | on (`~/.local/share/blesh`) | on | on (costs ~205 ms per shell; `--no-blesh` to skip) | on | on |
+| ble.sh (syntax highlighting) | on | on (`~/.local/share/blesh`) | on | on by default (costs ~205 ms per shell; `--no-blesh` skips it, and the laptop has had it off since 2026-10-27) | on | on |
 | fastfetch on new terminal | off | off | on | on, from `profiles/omarchy.sh` (first shell in a new window only; keep `BASHRC_FASTFETCH=0` or it draws twice) | off | off |
 | starship theme | Aurora | Aurora | Aurora | Omarchy Auto | Waterloo Gold | Aurora |
 | Extras | raspi-utils, nala, wireguard | GPU `wn`, hand-unpacked nvim | alacritty, clipboard, Nerd Font, wireguard | next class in the prompt, themed lazygit, wireguard | `rm -iv`, `~/bin` | — |

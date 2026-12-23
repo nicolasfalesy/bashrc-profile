@@ -37,14 +37,14 @@ bash install.sh --profile pi          # or let it autodetect
 ```
 
 What is installed: the core list (starship, fzf, ripgrep, neovim, trash-cli,
-tmux, htop, tree, archive tools) via **nala** (installed first if missing), plus
-`raspi-utils` for `vcgencmd` and `wireguard-tools`. Docker and cloudflared are *not*
+tmux, htop, tree, archive tools) via **nala** when it is there, else plain apt (which also
+installs nala, for next time), plus `raspi-utils` for `vcgencmd` and `wireguard-tools`. Docker and cloudflared are *not*
 installed for you — the installer only warns if they are missing.
 
-Defaults: ble.sh on (highlighting, autosuggestions, menu completion; ~30 ms at
-start), fastfetch off. Flip either in `bt config`. `blerc` delays suggestions by
-300 ms after a keystroke, so ble.sh does not work one out for every key you type;
-lower `complete_auto_delay` there if you want them sooner.
+Defaults: ble.sh on (highlighting, autosuggestions, menu completion; about 0.9 s at
+start on the Pi 4, measured 2026-12-23), fastfetch off. Flip either in `bt config`. `blerc` shows a
+suggestion 100 ms after a keystroke (300 ms until 2026-09-26); lower `complete_auto_delay`
+there if you want them sooner.
 
 `cloud <sub>` needs `CF_TUNNEL` and `CF_DOMAIN` in `~/.bashrc.local`.
 
@@ -72,7 +72,8 @@ bt local            # set ZPOOL=<your pool> (and anything else)
 ```
 
 Verified on the real box (TrueNAS SCALE, login shell switched from zsh to bash with
-`sudo midclt call user.update <uid> '{"shell": "/usr/bin/bash"}'`). Notes:
+`sudo midclt call user.update <id> '{"shell": "/usr/bin/bash"}'`, where `<id>` is the account's `id`
+in `midclt call user.query`, not its Unix uid). Notes:
 
 - Keep the admin user's **home directory on a dataset of your data pool** (Credentials →
   Users → Home Directory). A home on the boot pool can be lost on a TrueNAS upgrade,
@@ -122,8 +123,9 @@ Omarchy's rc chain, so both sets of aliases are live and nothing under
 
 Packages come from pacman, and only the few Omarchy does not already ship
 (`tree`, `trash-cli`, `7zip`, `unrar`, `wireguard-tools`, `desktop-file-utils`).
-ble.sh (syntax highlighting and suggestions) is on by default and adds about
-205 ms to every new shell; `--no-blesh` skips it.
+ble.sh (syntax highlighting and suggestions) is on by default and adds 200 ms or
+more to every new shell; `--no-blesh` skips it. The author's own laptop has had it off for
+that reason since 2026-10-27.
 
 What it adds on top of Omarchy:
 
@@ -157,7 +159,7 @@ bash ~/bashrc-profile/install.sh --profile uw
 
 What is different: the **Waterloo Gold** starship theme (`themes/waterloo-gold.toml`) is linked
 instead of Aurora, `~/bin` is on `PATH`, `rm` is `rm -iv` (no trash-cli), the package
-and `sudo` aliases are removed. The C helpers (`ru`, `run`, `rut`, `mkt`) work as
+and `sudo` aliases are removed. The dev commands (`ru`, `run`, `rut`, `mkt`…) work as
 everywhere else; `gcc`/`valgrind` are already on the school machines. Put the
 `home-pc` ssh alias in `~/.bashrc.local` (it is in the template).
 
@@ -197,8 +199,8 @@ bash-completion (lazy loading). Set `BASHRC_LAZY_COMPLETION=0` in `bt config` to
 it at startup instead.
 
 **Startup got slow** — `BASHRC_TIMING=1 bash -i` in a real terminal for the total
-(6–8 ms on the NAS, ~22 ms on the Pi, plus whatever ble.sh's attach costs on that
-terminal). `BASHRC_BLESH=0 bash -i` shows the number without ble.sh.
+(without ble.sh about 10 ms on the NAS and 31 ms on the Pi, measured 2026-12-23; ble.sh adds
+about 0.2 s on the NAS and 0.9 s on the Pi). `BASHRC_BLESH=0 BASHRC_TIMING=1 bash -i` shows the number without ble.sh.
 `PS4='+ $EPOCHREALTIME ${BASH_SOURCE##*/}:$LINENO ' bash -xic exit 2>&1 | less` gives a
 line-by-line trace (ble.sh excluded — it refuses `bash -c`). Stale caches:
 `rm ~/.cache/bashrc-profile/*.bash`.
@@ -208,13 +210,14 @@ drawing the first prompt; the keys show up once it is ready. (If they vanish ins
 something at startup is flushing the tty: the omarchy profile's fastfetch did, until it
 was run detached with `setsid` — see the comment in `profiles/omarchy.sh`.) Most of
 it is ble.sh's own start-up, but its character-width probe used to add a full prompt
-redraw on top. `blerc` now skips the probe when foot is the parent (about 0.25 s saved
-per terminal on a laptop on battery); `BASHRC_FOOT_WIDTHS=0 foot` opens one without
+redraw on top. `blerc` skips the probe when foot or kitty is the parent (about 0.25 s saved
+per terminal on a laptop on battery); `BASHRC_FOOT_WIDTHS=0 foot` (or `kitty`) opens one without
 that, for comparison. `bleopt debug_xtrace=<file>` traces ble.sh itself.
 
 **Something broke after an edit** — `bt` refuses to reload a file that does not
 parse and says so; fix it and save again. `bash "$BASHRC_PROFILE_DIR/tests/smoke.sh"`
-exercises every profile in a sandbox. An older `~/.bashrc.bak.*` is always there.
+exercises every profile in a sandbox. The installer's `~/.bashrc.bak.*` copy, if you kept it,
+is the older version.
 
 **A toggle in `bt config` seems ignored** — the environment wins over the file:
 `env | grep BASHRC_` shows what is exported in this session.

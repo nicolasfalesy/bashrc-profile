@@ -456,7 +456,7 @@ files, then a Cargo.toml in a folder above.
         -fsanitize=undefined alone where AddressSanitizer can't run, like the Raspberry Pi)
   C++   clang++ -std=gnu++20, same flags
   Rust  cargo build (a .rs that isn't a project's src/main.rs or src/bin/*.rs:
-        rustc --edition 2021 -g)
+        rustc -g, with the edition of the project around it, else 2021)
   Make  make (the default target; never a run, clean or test target)
   Python  nothing to build
 
@@ -884,8 +884,8 @@ Same language rules and options as ru (see ru -h), plus -i FILE to feed FILE to
 the program's stdin. Then:
   C, C++, lone .rs   ./<name>
   Rust (Cargo)       the project's program, from target/
-  Python             .venv/bin/python FILE when the folder has a .venv, else python3 FILE
-                     (no FILE: main.py, or the only .py)
+  Python             the python of the nearest .venv or venv, here or in a folder above,
+                     else python3 (no FILE: main.py, or the only .py)
   Makefile           -o NAME when given; else make run when the Makefile has a run
                      target with a recipe; else the program it builds: its PROG, its
                      first target when that is a program, or the one program among
@@ -1549,7 +1549,7 @@ _ru_completions() {
         COMPREPLY=($(compgen -W "-h --help -H -f -O -W -o --" -- "$cur"))
         return
     fi
-    # Default to .c/.o file completion
+    # Default: source files of every language, and .o files
     COMPREPLY=($(compgen -f -X '!*.@(c|cc|cpp|cxx|o|rs|py)' -- "$cur"))
 }
 complete -F _ru_completions ru run

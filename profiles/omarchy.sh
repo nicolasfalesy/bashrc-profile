@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# profiles/omarchy.sh — Arch laptop running Omarchy (Hyprland, foot, limine).
+# profiles/omarchy.sh — Arch laptop running Omarchy (Hyprland, Alacritty, limine).
 #
 # This profile is LAYERED, unlike every other one in the repo. ~/.bashrc keeps
 # sourcing Omarchy's own rc chain (/usr/share/omarchy/default/bash/rc) and then
 # sources this repo's bashrc on top of it, so both sets of aliases and functions
 # are live. Nothing under /usr/share/omarchy is modified — reverting the whole
-# integration is deleting three lines from ~/.bashrc.
+# integration is deleting the marked bashrc-profile block from ~/.bashrc.
 #
 # Because of that, this file has a second job beyond the usual per-machine
 # extras: it settles the names Omarchy and this repo both define. It is sourced
@@ -30,8 +30,9 @@
 # ours loads last, and lib/prompt.sh's cached starship init is the faster one.
 #
 # Deliberately NOT taken from profiles/desktop.sh:
-#   at, kt   Alacritty config editors — only foot is installed, and Omarchy has
-#            its own theme system (omarchy-theme-set).
+#   at, kt   Alacritty config editors — the laptop's Alacritty config is tracked in
+#            the omarchy-desktop repo, and Omarchy has its own theme system
+#            (omarchy-theme-set).
 #   grub     this machine boots limine; `update-grub` does not exist on Arch.
 #   QT_QPA_PLATFORMTHEME=qt5ct — Omarchy already handles Qt theming.
 #   claude   lib/aliases.sh's `claude --dangerously-skip-permissions` is undone
@@ -39,7 +40,7 @@
 #            beats settings.json, so the alias would quietly defeat it. Omarchy's
 #            `cx` already covers the pre-set case.
 
-# The desktop default terminal (kitty since 2026-09-23) is picked by xdg-terminal-exec
+# The desktop default terminal (Alacritty since 2026-10-27) is picked by xdg-terminal-exec
 # from ~/.config/xdg-terminals.list; a fixed path here would override that choice.
 export TERMINAL=xdg-terminal-exec
 export NOTES_FILE="${NOTES_FILE:-$HOME/Documents/quick-notes.txt}"
@@ -181,8 +182,8 @@ _omarchy_rename_fn gd wtd                  # wtd           → remove worktree +
 # pre-set-permission-mode shortcut on this machine.
 unalias claude 2>/dev/null
 
-# claude-account — switch this laptop's Claude login between saved accounts, the
-# twin of the NAS command of the same name. `claude-account -h` explains it; the
+# claude-account — switch this laptop's Claude login between saved accounts (the NAS
+# used the same script until 2026-11-21). `claude-account -h` explains it; the
 # why (file swap, not a token, so Remote Control keeps working) is in the script.
 alias claude-account='"$BASHRC_PROFILE_DIR/bin/claude-account"'
 
@@ -365,7 +366,8 @@ if [[ -z ${_omarchy_ff_shown-} && $- == *i* && -t 1 && ${SHLVL:-1} -le 1 && -z $
     # The subshell is there because setsid only skips its own fork when it is not
     # a process-group leader, and the trailing `:` stops bash exec'ing setsid in
     # the subshell's place. fastfetch still reports bash and foot: it walks past
-    # shell names on its way up to the terminal.
+    # shell names on its way up to the terminal. (Found when foot was the terminal;
+    # it is Alacritty since 2026-10-27, and the card still runs detached.)
     ( setsid fastfetch; : )
     _omarchy_ff_shown=1
 fi

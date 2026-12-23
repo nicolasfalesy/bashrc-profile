@@ -14,7 +14,8 @@ fi
 alias svim='sudo $EDITOR'                     # edit as root
 alias nt='$EDITOR ~/.config/nvim/init.lua'    # neovim config
 
-# ── Package management (Debian family; skipped where apt is unusable, e.g. TrueNAS)
+# ── Package management (Debian family). TrueNAS has an apt-get stub that only says
+#    "disabled", so these get defined there too and profiles/nas.sh removes them.
 if command -v nala >/dev/null 2>&1; then
     alias apt='sudo nala'
     alias ni='sudo nala install'
@@ -114,6 +115,7 @@ fi
 # Every box this profile runs on is a personal machine Nico already trusts, so
 # the permission prompt is pure friction. `\claude` or `command claude` still
 # gets the un-aliased binary when you want the prompts back for one run.
+# (profiles/omarchy.sh undoes this one: the laptop has its own permission setup.)
 if command -v claude >/dev/null 2>&1; then
     alias claude='claude --dangerously-skip-permissions'
 fi
@@ -225,7 +227,7 @@ bup() {
 alias bgit='git -C "$BASHRC_PROFILE_DIR"'
 
 # prereqs — install every dependency for this machine's profile.
-#   prereqs --with-dev        add the C toolchain
+#   prereqs --with-dev        add the dev toolchain (gcc make gdb valgrind clang)
 #   prereqs --upgrade         refresh the user-local tools (ble.sh nightly, starship, fzf, zoxide)
 prereqs() { bash "$BASHRC_PROFILE_DIR/install.sh" --deps-only "$@"; }
 alias install_prereqs='prereqs'

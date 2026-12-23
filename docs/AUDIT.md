@@ -9,7 +9,7 @@ of functions); this rewrite reconciles both into one repo with machine profiles.
 
 | Finding | Action |
 |---------|--------|
-| **Minecraft RCON password committed** in `bashrc` and pushed to a public repo | Removed from `bashrc`, but the same default stayed in `legacy/zshrc` until 2026-09-22, when it became `change-me` there too. Secrets now live only in `~/.bashrc.local`. **Rotate the RCON password**: it stays in the git history of every clone. |
+| **Minecraft RCON password committed** in `bashrc` and pushed to a public repo | Removed from `bashrc`, but the same default stayed in `legacy/zshrc` until 2026-09-22, when it became `change-me` there too. Secrets now live only in `~/.bashrc.local`. The password was rotated since: the old one stays in the git history of every clone, but it is dead. |
 | Home IPs, the UW username/hostname in tracked files | Moved to `~/.bashrc.local`. The template first shipped them as examples; since 2026-09-22 it ships placeholders (192.0.2.x, example.com), and the laptop's backup refuses to push new lines with home addresses. |
 | `curl … \| sh` used at shell *runtime* (`linutil`) | Removed. The installer still uses upstream install scripts, but only for starship/zoxide/fzf/ble.sh and only when apt cannot provide them. |
 | The NAS's ssh host key differs from `~/.ssh/known_hosts` (key changed — reinstall? new key?) | Not bypassed. If you reinstalled TrueNAS, run `ssh-keygen -R <nas-address>` and reconnect; otherwise investigate before trusting the box. |
@@ -98,10 +98,12 @@ Where it went: bash-completion 35 ms → deferred to first Tab; `zoxide init` 35
 
 ## Kept as-is (on purpose)
 
-The starship "Aurora" theme and `blerc` tuning, the C toolchain (`ru`…`mkt`) verbatim,
+The starship "Aurora" theme and `blerc` tuning, the C toolchain (`ru`…`mkt`) verbatim
+(rewritten for C++, Rust, Python and make too on 2026-10-22),
 the git/systemd alias sets, `cd` auto-listing (now capped at 200 entries),
 `rm → trash`, the `claude --dangerously-skip-permissions` alias (moved out of
-`profiles/pi.sh` into `lib/aliases.sh` — it applies to every machine).
+`profiles/pi.sh` into `lib/aliases.sh`, so it applies to every machine but the Omarchy
+laptop, whose profile undoes it).
 
 ## Merged from GitHub afterwards (September 2026)
 
@@ -139,7 +141,9 @@ There is nothing left to shave at startup; the profile is within ~5 ms of a bare
 shell. ble.sh's `ble-attach` cost could not be measured here (it needs a terminal
 that answers its queries — in a pty with no terminal behind it it waits ~200 ms for
 replies that never come). Measure it on a real terminal with `BASHRC_TIMING=1 bash -i`
-versus `BASHRC_BLESH=0 BASHRC_TIMING=1 bash -i`.
+versus `BASHRC_BLESH=0 BASHRC_TIMING=1 bash -i`. (2026-12-23: the 1.1 ms for `ble.sh --noattach`
+above is ble.sh refusing to load in `bash -c`. In an interactive shell, sourcing it takes about
+0.15 s on the NAS and 0.6 s on the Pi.)
 
 ### Bugs fixed
 
@@ -189,10 +193,11 @@ versus `BASHRC_BLESH=0 BASHRC_TIMING=1 bash -i`.
   `configs/home/`), `~/.zsh/` (three plugin clones), both zsh histories, three
   `.zcompdump*`, `~/.zprofile`, `~/.zshenv`, the June `.bak` files and two stale
   `starship.toml.bak.*`. Everything was tarred to
-  `/mnt/<pool>/configs/home/zsh-archive-20260906/` first; the live `.zshrc` (12 lines
+  `/mnt/<pool>/configs/home/zsh-archive-20260906/` first (since deleted, no copy is left); the live `.zshrc` (12 lines
   newer) replaced `legacy/zshrc`. The Pi's dead `~/.shell_functions` went the same way.
   Login shells were already bash on both machines; the `zsh` binary is part of the
-  TrueNAS image and stays.
+  TrueNAS image and stays. (A `~/.zshrc` is back since October 2026: it is TrueNAS's own stock
+  file, the same as root's, and bash never reads it.)
 - `install.sh --upgrade` / `prereqs --upgrade` refreshes ble.sh, starship, fzf, zoxide.
 - Themes moved to `themes/aurora.toml` and `themes/waterloo-gold.toml`; `bt theme`.
 
@@ -202,4 +207,4 @@ versus `BASHRC_BLESH=0 BASHRC_TIMING=1 bash -i`.
   description and topics now (`gh` is logged in on the NAS).
 - `CLAUDE.md` is gitignored; the quirks now live in tracked comments and docs instead.
 - ~~No CI~~ — `.github/workflows/smoke.yml` runs `tests/smoke.sh` and an installer dry
-  run on every push (added the same day).
+  run on every push and pull request to `main` (added the same day).

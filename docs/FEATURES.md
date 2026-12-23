@@ -1,6 +1,6 @@
 # Command reference
 
-Everything the profile defines, by module. Every function accepts `-h`.
+Everything the profile defines, by module. Most functions accept `-h`.
 Tools in *(parentheses)* are required and installed by `install.sh` for the profiles
 that use them.
 
@@ -9,7 +9,8 @@ that use them.
 | Key | Action |
 |-----|--------|
 | Tab | complete; one Tab lists candidates; case-insensitive |
-| Ctrl-R / Ctrl-S | fuzzy history search backward / forward *(fzf)* |
+| Ctrl-R | fuzzy history search *(fzf)* |
+| Ctrl-S | plain search forward through the history |
 | Ctrl-T | fuzzy file picker, inserts the path *(fzf)* |
 | Alt-C | fuzzy `cd` into a subdirectory *(fzf)* |
 | Ctrl-Z | undo on the command line |
@@ -88,7 +89,7 @@ are in the docker group)
 
 | Command | Does |
 |---------|------|
-| `claude` | `claude --dangerously-skip-permissions` — every machine here is Nico's own; use `\claude` or `command claude` for one run with the prompts back |
+| `claude` | `claude --dangerously-skip-permissions` — every machine here is Nico's own; use `\claude` or `command claude` for one run with the prompts back. The omarchy profile undoes the alias |
 
 **This profile**
 
@@ -173,8 +174,11 @@ and it captures what the terminal types at it:
 
 ```bash
 cpy -p          # "paste now (Ctrl+Shift+V)…"  → "caught ✅"
-pst > token.txt # and now pst returns it, here and in every later shell
+pst > token.txt # for the next 10 minutes pst returns it, here and in every other shell
 ```
+
+A capture is usually a secret, so it is shredded after those 10 minutes. A plain `cpy` is never
+wiped.
 
 On a terminal that CAN be read (Alacritty with `osc52 = "CopyPaste"`), a capture
 still wins for 10 minutes (`BASHRC_CLIP_PASTE_FRESH`): otherwise copying the next
@@ -218,7 +222,7 @@ Two implementation notes, both found the hard way and both load-bearing:
 | `weather [-s] [place]` | wttr.in report; default `$WEATHER_LOCATION` |
 | `t <name>` | tmux: create or attach · `t -l` list · `t -a` attach · `t -p` kill one · `t -k` kill all *(tmux)* |
 | `tkill <name>...` | kill every tmux session EXCEPT the ones named (and the one you are in); lists them and asks first · `-n` dry run · `-y` no question *(tmux)* |
-| `rcon <cmd>` (`rc`) | Minecraft RCON via `mcrcon`; needs `RCON_IP/PORT/PASS` in `~/.bashrc.local` *(`install.sh --with-mcrcon`)* |
+| `rcon <cmd>` (`rc`) | Minecraft RCON. A server in Docker on this machine: set `RCON_CONTAINER` in `~/.bashrc.local` (no password needed). A remote one: `RCON_IP/PORT/PASS` there, through `mcrcon` *(`install.sh --with-mcrcon`)* |
 
 ## Dev commands (lib/dev.sh — lazy-loaded; `prereqs --with-dev`)
 
@@ -242,7 +246,7 @@ and make's output go to stderr, so `run > out.txt` holds only the program's outp
 - **Rust:** a Cargo project runs the program you name (`run src/bin/x.rs`), else its
   only program, its `default-run`, or the one named like the package; with several
   and none of those it lists them. Any other `.rs` file builds on its own
-  (`rustc --edition 2021`).
+  (`rustc`, with the edition of the project around it, else 2021).
 - **Python:** the nearest `.venv` (or `venv`) here or in a folder above; a package
   folder (`run pkg`, or inside it) runs as `python -m pkg`.
 - **Makefiles:** read through `make -pq` (includes, variables, multi-target lines).
@@ -295,7 +299,9 @@ so a tmux or Claude session started there can still be killed when memory runs o
 | `sys` extra | one line per pool: health, used/size, capacity |
 
 Environment: if `~/nvim-linux-x86_64` exists (a hand-unpacked nvim release) it is put on
-`PATH` and `VIMRUNTIME` is set.
+`PATH` and `VIMRUNTIME` is set. Over SSH or in tmux, `BROWSER=open-on-laptop` (when
+`~/.local/bin/open-on-laptop` links to `bin/open-on-laptop`): a program that wants a browser
+opens the link on the laptop.
 
 ## Profile: desktop (profiles/desktop.sh)
 
@@ -310,7 +316,7 @@ Environment: if `~/nvim-linux-x86_64` exists (a hand-unpacked nvim release) it i
 | `install_app <file.desktop>` / `-l [q]` | symlink a launcher / list |
 | `grub` / `-e` / `-t <dir>` / `-d` | update-grub / edit config / install theme / cd themes |
 
-Environment: `TERMINAL=alacritty`, `QT_QPA_PLATFORMTHEME=qt5ct`, fastfetch and ble.sh on by default.
+Environment: `TERMINAL=/usr/bin/alacritty`, `QT_QPA_PLATFORMTHEME=qt5ct`, fastfetch and ble.sh on by default.
 `cpy` / `pst` are shared now — see [Clipboard](#clipboard-libclipboardsh); here they pick up `wl-copy` or `xclip` by themselves.
 
 ## Profile: omarchy (profiles/omarchy.sh)
@@ -335,14 +341,14 @@ Where both sides define a name, this file settles it:
 | `nclean` | remove orphaned packages, keep 2 cached versions |
 | `htop` | `btop`, when htop is not installed |
 | `vpn` / `-s` / `-d` / `-t` | WireGuard `wg0` up / status / down / toggle, shared with the taskbar toggle |
-| `note`, `notes`, `apps`, `install_app` | same as the desktop profile |
-| `claude-account` | switch Claude's login (and, on the NAS, the unattended jobs' token) between saved accounts: `other` (cycles), `use <n>`, `save <n> "name"`, `check`, `name`; `-h` for help. One script on every machine; open sessions follow on their next message. |
+| `note`, `notes`, `apps`, `install_app` | same as the desktop profile, except that notes go to `~/Documents/quick-notes.txt` and `notes` edits that same file |
+| `claude-account` | switch Claude's login (and, on a machine with a `jobs.conf`, the unattended jobs' token) between saved accounts: `other` (cycles), `use <n>`, `save <n> "name"`, `check`, `name`; `-h` for help. Open sessions follow on their next message. The NAS used the same script until 2026-11-21. |
 | `pw` / `-c` / `--setup` | hand the vault master password to a Claude session: typed hidden, kept in the kernel keyring for 10 minutes (never a file), removed by the session once its unlock works; `-c` removes it by hand; `--setup` stores Claude's bw API key in the login keyring |
 
 Also set up here: the Omarchy Auto prompt, which retints itself on every theme
 change and shows the next class when one starts within 90 minutes; lazygit
 loading the theme's colours after your own config; and a fastfetch card in the
-first shell of a new terminal window. Environment: `TERMINAL=/usr/bin/foot`;
+first shell of a new terminal window. Environment: `TERMINAL=xdg-terminal-exec` (Omarchy's default terminal);
 `claude` is left as the real binary.
 
 ## Profile: uw (profiles/uw.sh — UW CS student servers)
@@ -368,10 +374,10 @@ without touching the config file.
 | Variable | Default | Meaning |
 |----------|---------|---------|
 | `BASHRC_PROFILE` | autodetect | pi / nas / desktop / omarchy / uw / server |
-| `BASHRC_BLESH` | 1 | load ble.sh when `~/.local/share/blesh/ble.sh` exists (highlighting, autosuggestions, menu completion — tuned in `blerc`) |
+| `BASHRC_BLESH` | 1 | load ble.sh when `~/.local/share/blesh/ble.sh` exists (highlighting, autosuggestions, menu completion — tuned in `blerc`); always off in the TrueNAS web Shell, which cannot handle it |
 | `BASHRC_FASTFETCH` | 0 (desktop 1) | fastfetch on new terminals |
 | `BASHRC_CD_LS_MAX` | 200 | `cd` lists directories up to this size |
-| `BASHRC_LAZY_COMPLETION` | 1 | bash-completion on first Tab instead of at startup |
+| `BASHRC_LAZY_COMPLETION` | 1 (omarchy 0) | bash-completion on first Tab instead of at startup |
 | `BASHRC_FZF_COMPLETION` | 0 | fzf `**<Tab>` completion (+25 ms) |
 | `BASHRC_ZOXIDE` | 0 | `1` = zoxide `z` / `zi` (install with `prereqs --with-zoxide`) |
 | `BASHRC_TIMING` | – | `=1` prints startup time |
@@ -381,10 +387,11 @@ without touching the config file.
 | `BASHRC_CLIP_TIMEOUT` | 0.5 | seconds `pst` waits for the terminal's OSC 52 reply |
 | `BASHRC_CLIP_PASTE_WAIT` | 15 | seconds `cpy -p` waits for a paste to start (capped at 25) |
 | `BASHRC_CLIP_PASTE_IDLE` | 2 | tenths of a second of silence that end a `cpy -p` capture |
-| `BASHRC_CLIP_PASTE_FRESH` | 600 | seconds a `cpy -p` capture beats the terminal's clipboard in `pst` |
-| `RCON_IP`, `RCON_PORT`, `RCON_PASS` | – | Minecraft RCON |
+| `BASHRC_CLIP_PASTE_FRESH` | 600 | seconds a `cpy -p` capture beats the terminal's clipboard in `pst`; then it is shredded |
+| `RCON_CONTAINER` | – | Minecraft RCON, server in Docker on this machine |
+| `RCON_IP`, `RCON_PORT`, `RCON_PASS` | – | Minecraft RCON, remote server |
 | `CF_TUNNEL`, `CF_DOMAIN` | – | Cloudflare tunnel name and zone (`cloud`) |
 | `ZPOOL` | tank | pool for the nas profile |
 | `WEATHER_LOCATION` | – | default for `weather` |
-| `NOTES_FILE` | ~/Nextcloud/quick-notes.txt | `note` storage |
+| `NOTES_FILE` | ~/Nextcloud/quick-notes.txt (omarchy: ~/Documents/quick-notes.txt) | `note` storage |
 | `EDITOR` | nvim → vim → nano | kept if the environment already set it; set your own in `bt local` |

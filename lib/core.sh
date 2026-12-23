@@ -127,7 +127,7 @@ fi
 # _bashrc_lazy <module> <function>...
 # Installs stub functions that source lib/<module>.sh on first use (or first Tab
 # completion) and then run the real function. Keeps big, rarely used modules
-# (the C toolchain) out of the startup path.
+# (the dev commands) out of the startup path.
 _bashrc_lazy() {
     local mod=$1 fn; shift
     for fn in "$@"; do

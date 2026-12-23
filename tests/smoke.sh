@@ -10,6 +10,8 @@
 #   3. for each profile: a real interactive shell starts inside a throw-away HOME
 #      (own HISTFILE, no config file, no ~/.bashrc.local, ble.sh off) and the
 #      functions below run without error
+#   4. bin/claude-account (tests/claude-account.sh) and the dev commands (tests/dev.sh)
+#   5. bup asks before it pulls, and the installer keeps your config and ~/.bashrc
 # Exit status is non-zero on any failure, so this can run in CI or before a commit.
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)

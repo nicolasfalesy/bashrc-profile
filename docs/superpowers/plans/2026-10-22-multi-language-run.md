@@ -1,5 +1,7 @@
 # Multi-language dev commands Implementation Plan
 
+> **Status: DONE.** Built 2026-10-22, hardened 2026-10-23, in `lib/dev.sh` and `tests/dev.sh`. Kept as history: the boxes below were never ticked, and later rounds changed details (see the note at the top of the spec). `docs/FEATURES.md` says what the commands do now.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** `ru run rud rund rut mkt` (and new `mkmake`) work for C, C++, Rust, Python and Makefile folders, matching VS Code's Run button.

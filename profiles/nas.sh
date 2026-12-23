@@ -3,9 +3,10 @@
 #
 # TrueNAS SCALE is Debian with a read-only root filesystem and apt disabled.
 # Nothing in this file needs a system package: everything the profile uses on
-# the NAS lives in ~/.local (starship, fzf, ble.sh — see install.sh --profile nas).
-# Package aliases (ni/nu/…) are skipped automatically because lib/aliases.sh
-# only defines them when apt is executable.
+# the NAS lives in the home folder (starship and ble.sh in ~/.local, fzf in ~/.fzf; see
+# install.sh --profile nas). TrueNAS puts an apt-get stub on PATH that only says package
+# tools are disabled, so lib/aliases.sh does define the package aliases (ni/nu/…);
+# the unalias below removes them.
 
 # The TrueNAS web Shell runs under middlewared, which has oom_score_adj -1000 ("never kill"), and every shell
 # opened there inherits it. On 2026-10-27 a tmux started from that Shell made all its Claude sessions and their
@@ -184,8 +185,9 @@ HELP
 # ── Open links on the laptop ─────────────────────────────────────────────────
 # Over ssh (or in tmux, whose panes may have outlived the ssh login that
 # started them), programs that want a browser hand the link to bin/open-on-laptop,
-# which asks kitty on the laptop to open it in Brave. Local console keeps
-# whatever BROWSER it had. Added 2026-09-28; the laptop half is a kitty watcher.
+# which asks the laptop to open it in Brave. Local console keeps whatever BROWSER
+# it had. Added 2026-09-28; the laptop half is nic-ssh-links, its ssh wrapper
+# (a kitty watcher until 2026-10-27).
 if [[ -n ${SSH_CONNECTION-}${TMUX-} ]] && [[ -x $HOME/.local/bin/open-on-laptop ]]; then
     export BROWSER=open-on-laptop
 fi

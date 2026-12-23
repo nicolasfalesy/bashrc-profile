@@ -5,6 +5,9 @@
 # each machine had its own copy (the NAS's from 2026-09-27, the laptop's twin from 2026-09-28), and they had
 # drifted: the NAS switched live and asked Anthropic who was logged in, the laptop cycled through 3 accounts.
 # This is the two merged. Both machines get it from this repo; nothing in it is specific to one machine.
+# 2026-11-21: the NAS stopped using it, at his word (one paid account is left). Its command, its accounts folder and
+# its jobs.conf are gone, so what this file says about the NAS and its unattended jobs is history. The job half
+# still works on any machine that has a jobs.conf.
 #
 # WHAT IT SWITCHES
 # 1. Claude, the sessions he types in (every machine). They use the claude.ai login, in two parts:
@@ -299,8 +302,8 @@ ${B}Commands${R}
 
 ${B}What it switches${R}
   Claude, including sessions already open: each moves over on its next message.
-  On a machine with unattended jobs (the NAS), their token too. They pick it up
-  on their next run.
+  On a machine with unattended jobs (a jobs.conf), their token too. They pick it
+  up on their next run.
 
 ${B}Adding an account${R}
   1. Run claude-account save <the number in use>, so its newest login is kept.

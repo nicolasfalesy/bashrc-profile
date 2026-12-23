@@ -21,7 +21,8 @@
 # Reading it back is a different story: a remote host being able to *read* your
 # clipboard is a security hole, so terminals ship that half disabled. pst tries
 # the read anyway, then falls back to the spool file that cpy always writes — so
-# pst at minimum always returns whatever cpy last copied on this host. To get a
+# pst at minimum returns whatever cpy last copied on this host (a `cpy -p` capture
+# only for 10 minutes, then it is wiped: see _clip_wipe_stale). To get a
 # true remote paste, enable the read in the terminal:
 #   Alacritty   [terminal] osc52 = "CopyPaste"        in alacritty.toml
 #   kitty       clipboard_control write-clipboard write-primary read-clipboard
@@ -36,7 +37,7 @@
 #   BASHRC_CLIP_TIMEOUT   seconds to wait for the terminal's OSC 52 reply (default 0.5)
 #   BASHRC_CLIP_PASTE_WAIT  seconds `cpy -p` waits for a paste to start (default 15)
 #   BASHRC_CLIP_PASTE_IDLE  tenths of a second of silence that end a `cpy -p` capture (default 2)
-#   BASHRC_CLIP_PASTE_FRESH seconds a `cpy -p` capture beats the terminal's clipboard in pst (default 600)
+#   BASHRC_CLIP_PASTE_FRESH seconds a `cpy -p` capture beats the terminal's clipboard in pst (default 600); then it is wiped
 
 # The spool: what cpy last copied on THIS host. Also the only thing pst can
 # return when the terminal refuses to be read.
@@ -192,7 +193,7 @@ Usage: cpy [-n] [--] [TEXT...]     no TEXT = read stdin
                      how you get your laptop's clipboard onto this box when the
                      terminal refuses to be read. Then use pst as normal: for 10
                      minutes pst returns this capture even if you copy something
-                     else on the laptop in the meantime.
+                     else on the laptop in the meantime. After that it is wiped.
   -c, --clear        clear the clipboard and the local spool
   --                 end of options (copy text that starts with -)
 
@@ -328,8 +329,8 @@ that read disabled — Windows Terminal and WezTerm will never implement it — 
 then pst returns whatever cpy last copied on this host instead.
 
 To get your laptop's clipboard here on one of those: run `cpy -p`, press
-Ctrl+Shift+V, and pst returns it from then on. Terminals that CAN be read are
-listed at the top of lib/clipboard.sh (bt clipboard).
+Ctrl+Shift+V, and pst returns it for the next 10 minutes (then it is wiped).
+Terminals that CAN be read are listed at the top of lib/clipboard.sh (bt clipboard).
 
 A `cpy -p` capture wins over the terminal's clipboard for 10 minutes
 (BASHRC_CLIP_PASTE_FRESH), so copying the next command on the laptop cannot

@@ -19,10 +19,10 @@
 #  work (toolchain, duration, jobs, next class, clock), separated by a faint
 #  dotted rule.
 #
-#     󰉋 ~/Projects/bashrc-profile  main ~2 ?1 ··· 󰔛 3.4s 󰃭 EC 270 in 25m 22:28
+#       󰉋 ~/Projects/bashrc-profile  main ~2 ?1 ··· 󰔛 3s 󰃭 EC 270 in 25m 22:28
 #    ❯ 
 #
-#  Line 1 is inset two columns so the path lines up with what you type after ❯.
+#  Line 1 is inset two columns so the logo lines up with what you type after ❯.
 #  Palette names available: background foreground accent muted selection
 #  light_foreground dark_foreground red green yellow orange blue cyan magenta
 #  plus two the generator derives along this theme's own background→foreground
@@ -41,9 +41,10 @@ command_timeout = 500
 scan_timeout = 30
 
 # The first glyph is the Omarchy logo (U+E900) from Omarchy's own icon font, not a Nerd Font
-# glyph. The terminal must map U+E900 to the "omarchy" font (kitty.conf:
-# symbol_map), or it draws MartianMono's unrelated U+E900 icon. Was the Arch
-# logo (U+F303) until 2026-09-24.
+# glyph. MartianMono has an unrelated icon of its own at U+E900, so kitty needed a
+# symbol_map line for it. Alacritty, the laptop's terminal since 2026-10-27, draws the
+# right logo with no map; check this glyph first in any other terminal. Was the
+# Arch logo (U+F303) until 2026-09-24.
 format = """
   [ ](accent)\
 $username\
@@ -78,8 +79,8 @@ $character"""
 
 # ── who and where ────────────────────────────────────────────────────────────
 
-# The Arch logo at the start of line 1 is written into `format` above as plain
-# text, and this module is off. It ran lsb_release (a shell script that starts
+# The logo at the start of line 1 (Omarchy's, see above) is written into `format`
+# as plain text, and this module is off. It ran lsb_release (a shell script that starts
 # seven more programs) on every prompt, 17 ms each time, to print a logo that
 # never changes: this template is only used by the omarchy profile, which is
 # always Arch (measured with `starship timings`, 2026-09-23). On another distro,
@@ -185,7 +186,7 @@ format = "([+$added]($added_style) )([-$deleted]($deleted_style) )"
 
 # ── next class ───────────────────────────────────────────────────────────────
 # "󰃭 EC 270 in 25m" when the calendar cache (the bar's gcal.json) has an event
-# starting within 90 minutes or on now; empty otherwise. The jq filter,
+# starting within 90 minutes or on now; only the icon otherwise. The jq filter,
 # omarchy-next-class.jq, is in the omarchy-desktop repo.
 # jq runs the filter directly: one process per prompt. Until 2026-09-23 it was
 # four (bash for `when`, bash as the shell, the omarchy-next-class script, then

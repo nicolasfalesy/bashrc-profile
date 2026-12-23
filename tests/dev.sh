@@ -5,7 +5,7 @@
 #
 # Everything is built inside one temp folder that is deleted at the end; the
 # build-skip stamps go there too (XDG_CACHE_HOME). A check that needs a tool the
-# machine lacks (cargo, clang) prints "skip" instead of failing.
+# machine lacks (cargo, rustc, make) is left out instead of failing; the first ones print "skip".
 # Exit status is non-zero on any failure, so smoke.sh, CI and the pre-push hook can run it.
 # The tests write many small scripts and Makefiles whose $... must stay literal
 # (a directive before the first command covers the whole file).

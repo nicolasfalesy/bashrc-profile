@@ -1,15 +1,16 @@
 #!/bin/sh
-# open-on-laptop <url> — ask the laptop's terminal (kitty) to open a link in Brave.
+# open-on-laptop <url> — ask the laptop to open a link in Brave.
 #
 # Why: over ssh, tools like `gh auth login` or a `claude` login want to open a web
-# page, and the NAS has no browser. kitty on the laptop runs a watcher
-# (~/.config/kitty/nic_open_url.py there, added 2026-09-28) that listens for an
-# invisible "user variable" escape code and opens the URL. It needs no port
-# forwarding, which is good, because the NAS sshd blocks forwarding.
+# page, and the NAS has no browser. On the laptop, nic-ssh-links (a wrapper around
+# ssh, since 2026-10-27; a kitty watcher before that) listens for an invisible
+# "user variable" escape code and opens the URL. It needs no port forwarding,
+# which is good, because the NAS sshd blocks forwarding.
 # The laptop side only opens http/https and at most one link every 2 s; this side
 # checks the scheme too, so junk never reaches the terminal.
 # profiles/nas.sh points BROWSER here for ssh and tmux shells.
-# Other terminals ignore the code, so the exit status cannot tell "opened" from "ignored".
+# An ssh session without that wrapper ignores the code, so the exit status cannot
+# tell "opened" from "ignored".
 url=$1
 case $url in
     http://*|https://*) ;;

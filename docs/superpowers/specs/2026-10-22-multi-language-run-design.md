@@ -1,6 +1,19 @@
 # Multi-language dev commands (ru, run, rud, rund, rut, mkt, mkmake)
 
-Date: 2026-10-22. Status: approved design, ready for a plan.
+Date: 2026-10-22. Status: built (2026-10-22 and 23) in `lib/dev.sh`, tested by `tests/dev.sh`.
+
+This is the design as approved. What changed while it was built and hardened:
+
+- C builds with `-std=gnu17` and C++ with `-std=gnu++20`, not the strict `c17` and `c++20`.
+- A Python package here (`__main__.py`) is detected too, and a `Cargo.toml` in a folder above
+  comes last, after the source files here.
+- A build is skipped by a fingerprint of every file the compiler depends on, not by file dates.
+- `-i` works for `run` too, and `-a` passes program arguments to `run`, `rud` and `rund`.
+- In a Makefile folder the program is never guessed from the folder's name.
+- `mkmake`'s `test` target runs the cases itself instead of calling `rut`.
+- Where AddressSanitizer cannot run (the Pi), builds use `-fsanitize=undefined` alone.
+
+`docs/FEATURES.md` says what the commands do now.
 
 ## Goal
 
