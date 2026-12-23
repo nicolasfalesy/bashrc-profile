@@ -67,12 +67,12 @@ style = "bg:#1a1400 fg:#FFD700"
 
 [os.symbols]
 Ubuntu = " 🍁🦆 "
-Arch = "    "
-Debian = "    "
-Fedora = "    "
-Windows = "    "
-Macos = "    "
-Linux = "    "
+Arch = "    "
+Debian = "    "
+Fedora = "    "
+Windows = "    "
+Macos = "    "
+Linux = "    "
 
 [username]
 show_always = true
@@ -95,18 +95,18 @@ fish_style_pwd_dir_length = 1
 
 [directory.substitutions]
 "Documents" = "󰈙 "
-"Downloads" = " "
+"Downloads" = " "
 "Music" = "󰎆 "
 "Pictures" = "󰋩 "
 "Videos" = "󰕧 "
 "Nextcloud" = "󰅟 "
-"Scripts" = " "
-".config" = " "
+"Scripts" = " "
+".config" = " "
 ".local" = "󰆼 "
-"Code" = " "
+"Code" = " "
 
 [git_branch]
-symbol = ""
+symbol = "  "
 style = "bg:#C9920A fg:#1a1400"
 format = "[ $symbol $branch ]($style)"
 truncation_length = 24
@@ -137,42 +137,42 @@ only_nonzero_diffs = true
 # ── Language segments (deep gold band) ───────────────────────────────
 
 [c]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
 [elixir]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
 [elm]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
 [golang]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
 [haskell]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
 [java]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
 [julia]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
 [nodejs]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
@@ -182,7 +182,7 @@ style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
 [python]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version( $virtualenv)]($style)"
 
@@ -192,7 +192,7 @@ style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$version ]($style)"
 
 [docker_context]
-symbol = " "
+symbol = " "
 style = "bg:#9B6E00 fg:#F5ECC8"
 format = "[ $symbol$context ]($style)"
 

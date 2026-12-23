@@ -246,7 +246,7 @@ check() {   # one tiny message per account: its login, and its job token where j
     trap 'rm -rf -- "$tmp"' EXIT
     ask() {   # one message from a throw-away config folder, so nothing of his loads or changes
         (cd "$tmp/cfg" && env -u CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CONFIG_DIR="$tmp/cfg" ENABLE_CLAUDEAI_MCP_SERVERS=false \
-            timeout 90 "$CLAUDE_BIN" -p --model claude-sonnet-5 --strict-mcp-config "Reply with the single word ok" 2>&1 | tail -1)
+            timeout 90 "$CLAUDE_BIN" -p --model claude-sonnet-5-5 --strict-mcp-config "Reply with the single word ok" 2>&1 | tail -1)
     }
     # The whole reply must be "ok": a substring match passed "OAuth token revoked" (t-OK-en) as working.
     verdict() { local v=${1,,}; v=${v//[[:space:]]/}; case $v in ok|ok.) echo "${G}works$R" ;; *) echo "$Y${1:0:90}$R" ;; esac; }
@@ -276,7 +276,7 @@ check() {   # one tiny message per account: its login, and its job token where j
             # The token goes into the environment inside the subshell, never argv.
             out=$(CLAUDE_CODE_OAUTH_TOKEN=$(<"$ACC/$n.token"); export CLAUDE_CODE_OAUTH_TOKEN
                   cd "$tmp/cfg" && CLAUDE_CONFIG_DIR="$tmp/cfg" ENABLE_CLAUDEAI_MCP_SERVERS=false \
-                  timeout 90 "$CLAUDE_BIN" -p --model claude-sonnet-5 --strict-mcp-config "Reply with the single word ok" 2>&1 | tail -1)
+                  timeout 90 "$CLAUDE_BIN" -p --model claude-sonnet-5-5 --strict-mcp-config "Reply with the single word ok" 2>&1 | tail -1)
             line="${line:+login $line, }job token $(verdict "$out")"
         fi
         printf '  %s  %-16s  %s\n' "$n" "$(label "$n")" "${line:-nothing saved to test}"
